@@ -2,11 +2,9 @@ import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import Items from "./Items.jsx"
 import Footer from "./Footer.jsx"
-import { Navigate } from "react-router-dom"
 const Menu = () => {
     const navigate=useNavigate()
     const [open, setOpen] = useState(false)
-    const [state, setState] = useState(localStorage.getItem("login"))
     return (
         <div className="min-h-screen bg-gradient-to-r pb-10  from-[#3e5151] via-[#decba4] to-[#3e5151] pt-10">
 

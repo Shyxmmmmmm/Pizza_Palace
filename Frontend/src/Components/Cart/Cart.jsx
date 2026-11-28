@@ -11,18 +11,24 @@ const Cart = () => {
     const [cartData, setCartData] = useState([])
     const [showPayment, setShowPayment] = useState(false)
     const [payment, setPayment] = useState("")
-    const username = localStorage.getItem("username")
+    const subtotal = cartData.reduce((total, item) => total + item.price * item.quantity, 0)
+    const tax = Math.floor(subtotal * 0.05)
+    const total = subtotal + (cartData.length ? 40 + tax : 0)
     const fetchData = async () => {
-
-        const res = await axios.get(`${API_URL}/GetCart`)
-        setCartData(res.data)
-
+        try {
+            const res = await axios.get(`${API_URL}/GetCart`)
+            setCartData(res.data)
+        } catch (error) {
+            console.error("Unable to load cart:", error)
+        }
     }
 
     useEffect(() => {
-
-        fetchData()
-
+        let active = true
+        axios.get(`${API_URL}/GetCart`).then((res) => {
+            if (active) setCartData(res.data)
+        }).catch((error) => console.error("Unable to load cart:", error))
+        return () => { active = false }
     }, [])
 
     const PlaceOrder = async () => {
@@ -35,20 +41,16 @@ const Cart = () => {
 
         }
 
-        const total = cartData.reduce((acc, item) => {
+        try {
+            if (payment === "Cash On Delivery") {
+                await axios.post(`${API_URL}/PlaceOrder`, { paymentMethod: payment })
+                await fetchData()
+                alert("Order Placed Successfully ✅")
+                navigate("/Orders")
+                return
+            }
 
-            return acc + (item.price * item.quantity)
-
-        }, 0)
-
-
-        // Create Razorpay Order
-
-        const res = await axios.post(`${API_URL}/CreateOrder`, {
-
-            amount: total
-
-        })
+            const res = await axios.post(`${API_URL}/CreateOrder`, {})
 
 
         const options = {
@@ -68,30 +70,29 @@ const Cart = () => {
 
             handler: async function (response) {
 
-                await axios.post(`${API_URL}/PlaceOrder`, {
-
-                    customerName: username,
-
-                    items: cartData,
-
-                    totalAmount: total,
-
-                    paymentMethod: payment
-
-                })
-
-                await axios.delete(`${API_URL}/ClearCart`)
-                alert("Payment Successful ✅")
-                navigate("/Orders")
+                try {
+                    await axios.post(`${API_URL}/PlaceOrder`, {
+                        paymentMethod: "UPI",
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_signature: response.razorpay_signature
+                    })
+                    alert("Payment Successful ✅")
+                    navigate("/Orders")
+                } catch (error) {
+                    alert(error.response?.data?.message || "Payment verification failed. Contact support before retrying.")
+                }
 
             }
 
         }
 
 
-        const razorpay = new window.Razorpay(options)
-
-        razorpay.open()
+            if (!window.Razorpay) throw new Error("Payment service is unavailable")
+            new window.Razorpay(options).open()
+        } catch (error) {
+            alert(error.response?.data?.message || error.message || "Unable to start checkout")
+        }
 
     }
 
@@ -221,6 +222,16 @@ const Cart = () => {
                         </h1>
                 }
 
+                {cartData.length > 0 && (
+                    <div className="ml-auto w-full max-w-md rounded-2xl bg-gray-50 p-5">
+                        <div className="flex justify-between py-2"><span>Subtotal</span><span>₹{subtotal}</span></div>
+                        <div className="flex justify-between py-2"><span>Delivery</span><span>₹40</span></div>
+                        <div className="flex justify-between py-2"><span>Tax (5%)</span><span>₹{tax}</span></div>
+                        <div className="mt-2 flex justify-between border-t pt-4 text-xl font-bold">
+                            <span>Total</span><span>₹{total}</span>
+                        </div>
+                    </div>
+                )}
 
                 {
                     cartData.length > 0 && (

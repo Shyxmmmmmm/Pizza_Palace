@@ -7,24 +7,25 @@ const Signup = () => {
     const [ip2, setip2] = useState('')
     const [ip3, setip3] = useState('')
     const [dis, setdis] = useState(false)
-    const role = 'user'
     const navigate = useNavigate()
     const func = async () => {
         try {
             setdis(true)
-            if (!ip1 || !ip2 || !ip3) {
+            if (!ip1.trim() || !ip2 || !ip3) {
                 alert("Fill all fields")
+                setdis(false)
                 return
             }
 
             if (ip2 !== ip3) {
                 alert("Passwords not match")
+                setdis(false)
                 return
             }
 
-            const res = await axios.post(`${API_URL}/Signup`, { username: ip1, password: ip2, role: role })
+            const res = await axios.post(`${API_URL}/Signup`, { username: ip1, password: ip2 })
 
-            if (res.data === true) {
+            if (res.data?.success) {
                 setTimeout(() => {
                     alert("Signup success")
                     navigate('/Login')
@@ -32,14 +33,14 @@ const Signup = () => {
 
             } else {
                 setTimeout(() => {
-                    alert("User already exists")
+                    alert(res.data?.message || "Unable to create account")
                     setdis(false)
                 }, 2000);
             }
         }
         catch (err) {
             if (err.response) {
-                alert("Server error: " + err.response.status)
+                alert(err.response.data?.message || "Server error: " + err.response.status)
             } else if (err.request) {
                 alert("No response (backend sleeping, wait & retry)")
             } else {

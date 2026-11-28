@@ -4,7 +4,7 @@ const clearcartControllers = async (req, res) => {
 
     try {
 
-        await cart.deleteMany()
+        await cart.deleteMany({ owner: req.user.username })
 
         res.send(true)
 

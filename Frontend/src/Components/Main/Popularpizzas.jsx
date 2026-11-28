@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import axios from "axios"
 import API_URL from "../../config"
@@ -7,40 +6,46 @@ const Popularpizzas = () => {
 
     const navigate = useNavigate()
 
-    const [pizza, setpizza] = useState([
+    const pizza = [
 
         {
             image: "/assets/p4.webp",
             name: "Margherita",
-            price: "₹299",
+            price: 299,
             star: "4.6",
         },
 
         {
             image: "/assets/p9.png",
             name: "Farmhouse",
-            price: "₹349",
+            price: 349,
             star: "4.7",
         },
 
         {
             image: "/assets/p5.png",
             name: "Peppy Paneer",
-            price: "₹379",
+            price: 379,
             star: "4.8",
         },
 
         {
             image: "/assets/p7.png",
             name: "Chicken Feast",
-            price: "₹399",
+            price: 399,
             star: "4.8",
         },
 
-    ])
+    ]
 
     const func = async (item) => {
 
+        if (!localStorage.getItem("token")) {
+            navigate("/Login")
+            return
+        }
+
+        try {
         const data = await axios.post(`${API_URL}/AddCart`, {
 
             name: item.name,
@@ -55,6 +60,9 @@ const Popularpizzas = () => {
 
             navigate("/Cart")
 
+        }
+        } catch (error) {
+            alert(error.response?.data?.message || "Unable to add this item to your cart")
         }
 
     }

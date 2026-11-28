@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import API_URL from '../../config'
@@ -10,26 +10,23 @@ const Profile = () => {
     const [phone, setPhone] = useState("")
     const [edit, setEdit] = useState(false)
 
-    const fetchProfile = async () => {
-
-        const res = await axios.get(
-            `${API_URL}/Profile/${username}`
-        )
-
-        setEmail(res.data?.email || "")
-        setPhone(res.data?.phone || "")
-    }
-
     useEffect(() => {
-
-        fetchProfile()
-
+        let active = true
+        axios.get(`${API_URL}/Profile`).then((res) => {
+            if (active) {
+                setEmail(res.data?.email || "")
+                setPhone(res.data?.phone || "")
+            }
+        }).catch((error) => console.error("Unable to load profile:", error))
+        return () => { active = false }
     }, [])
 
     const logout = () => {
 
         localStorage.removeItem("login")
+        localStorage.removeItem("token")
         localStorage.removeItem("username")
+        localStorage.removeItem("email")
         localStorage.removeItem("role")
 
         navigate("/Login")
@@ -41,7 +38,6 @@ const Profile = () => {
         const res = await axios.put(
             `${API_URL}/UpdateProfile`,
             {
-                username,
                 email,
                 phone
             }

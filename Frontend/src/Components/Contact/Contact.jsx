@@ -5,21 +5,7 @@ import Contactfooter from "./Contactfooter";
 import Feedback from "./Feedback";
 const Contacts = () => {
     const [open, setOpen] = useState(false);
-    const state = localStorage.getItem("login")
     const navigate = useNavigate()
-
-    const func = () => {
-        navigate("/Login")
-    }
-
-    const func1 = () => {
-        if (state) {
-            navigate("/Profile")
-        }
-        else {
-            navigate("/Login")
-        }
-    }
 
     return (
         <div className="min-h-screen bg-gradient-to-r pb-10  from-[#3e5151] via-[#decba4] to-[#3e5151] pt-10">

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import API_URL from "../../config"
@@ -18,21 +18,20 @@ const Dashboard = () => {
     const logout = () => {
 
         localStorage.removeItem("login")
+        localStorage.removeItem("token")
+        localStorage.removeItem("role")
+        localStorage.removeItem("username")
 
         navigate("/Login")
 
     }
 
-    const fetchOrders = async () => {
-
-        const res = await axios.get(`${API_URL}/AdminOrders`)
-        setOrders(res.data)
-    }
-
     useEffect(() => {
-
-        fetchOrders()
-
+        let active = true
+        axios.get(`${API_URL}/AdminOrders`).then((res) => {
+            if (active) setOrders(res.data)
+        }).catch((error) => console.error("Unable to load orders:", error))
+        return () => { active = false }
     }, [])
 
 

@@ -1,110 +1,98 @@
+const mongoose = require("mongoose")
 const cart = require("../models/cartmodels")
+const pizza = require("../models/pizzamodels")
+
+const findProduct = async ({ id, name }) => {
+    if (typeof id === "string" && id.length <= 100) {
+        const byCatalogId = await pizza.findOne({ id })
+        if (byCatalogId) return byCatalogId
+        if (mongoose.isValidObjectId(id)) {
+            const byMongoId = await pizza.findById(id)
+            if (byMongoId) return byMongoId
+        }
+    }
+    if (typeof name === "string" && name.length <= 120) return pizza.findOne({ name })
+    return null
+}
 
 const Addcart = async (req, res) => {
     try {
-        await cart.create({
-            id:req.body.id,
-            name: req.body.name,
-            price: req.body.price,
-            img: req.body.img,
-            quantity: 1,
-        })
-        res.send(true)
-    }
-    catch (err) {
-        res.send(false)
-        console.log(err)
+        const product = await findProduct(req.body)
+        if (!product) return res.status(404).json({ message: "Menu item not found" })
+
+        const itemId = product.id || product._id.toString()
+        const existing = await cart.findOne({ owner: req.user.username, id: itemId })
+        if (existing) {
+            if (existing.quantity >= 50) return res.status(400).json({ message: "Maximum quantity reached" })
+            existing.quantity += 1
+            await existing.save()
+        } else {
+            await cart.create({
+                owner: req.user.username,
+                id: itemId,
+                name: product.name,
+                price: product.price,
+                img: product.image,
+                quantity: 1
+            })
+        }
+        return res.json(true)
+    } catch (err) {
+        console.error("Add to cart failed:", err)
+        return res.status(500).json({ message: "Unable to add item to cart" })
     }
 }
 
 const Getcart = async (req, res) => {
     try {
-        const data = await cart.find()
-        res.send(data)
-    }
-    catch (err) {
-        console.log("error")
-        res.send([])
+        const data = await cart.find({ owner: req.user.username }).select("id name price img quantity")
+        return res.json(data)
+    } catch (err) {
+        console.error("Cart lookup failed:", err)
+        return res.status(500).json({ message: "Unable to load cart" })
     }
 }
 
 const DeleteCart = async (req, res) => {
-
     try {
-
-        await cart.findByIdAndDelete(req.params.id)
-
-        res.send(true)
-
+        const result = await cart.deleteOne({ _id: req.params.id, owner: req.user.username })
+        if (!result.deletedCount) return res.status(404).json({ message: "Cart item not found" })
+        return res.json(true)
+    } catch (err) {
+        console.error("Cart deletion failed:", err)
+        return res.status(500).json({ message: "Unable to delete cart item" })
     }
-
-    catch (err) {
-
-        console.log(err)
-
-        res.send(false)
-
-    }
-
 }
 
 const IncreaseQty = async (req, res) => {
-
     try {
-        await cart.findByIdAndUpdate(
-            req.params.id,
-            { $inc: { quantity: 1 } }
+        const item = await cart.findOneAndUpdate(
+            { _id: req.params.id, owner: req.user.username, quantity: { $lt: 50 } },
+            { $inc: { quantity: 1 } },
+            { new: true }
         )
-        res.send(true)
-
+        if (!item) return res.status(404).json({ message: "Cart item not found or maximum quantity reached" })
+        return res.json(true)
+    } catch (err) {
+        console.error("Cart quantity update failed:", err)
+        return res.status(500).json({ message: "Unable to update quantity" })
     }
-
-    catch (err) {
-
-        console.log(err)
-
-        res.send(false)
-
-    }
-
 }
 
 const DecreaseQty = async (req, res) => {
-
     try {
-
-        const item = await cart.findById(req.params.id)
-
-        if (item.quantity <= 1) {
-
-            await cart.findByIdAndDelete(req.params.id)
-
-        }
-
+        const item = await cart.findOne({ _id: req.params.id, owner: req.user.username })
+        if (!item) return res.status(404).json({ message: "Cart item not found" })
+        if (item.quantity <= 1) await item.deleteOne()
         else {
-
-            await cart.findByIdAndUpdate(
-
-                req.params.id,
-
-                { $inc: { quantity: -1 } }
-
-            )
-
+            item.quantity -= 1
+            await item.save()
         }
-
-        res.send(true)
-
+        return res.json(true)
+    } catch (err) {
+        console.error("Cart quantity update failed:", err)
+        return res.status(500).json({ message: "Unable to update quantity" })
     }
-
-    catch (err) {
-
-        console.log(err)
-
-        res.send(false)
-
-    }
-
 }
 
 module.exports = { Addcart, Getcart, DeleteCart, IncreaseQty, DecreaseQty }

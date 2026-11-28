@@ -42,6 +42,12 @@ const Items = () => {
 
     const func = async (item) => {
 
+        if (!localStorage.getItem("token")) {
+            navigate("/Login")
+            return
+        }
+
+        try {
         const data = await axios.post(`${API_URL}/AddCart`, {
             id:item.id,
             name: item.name,
@@ -56,6 +62,9 @@ const Items = () => {
 
             navigate("/Cart")
 
+        }
+        } catch (error) {
+            alert(error.response?.data?.message || "Unable to add this item to your cart")
         }
 
     }

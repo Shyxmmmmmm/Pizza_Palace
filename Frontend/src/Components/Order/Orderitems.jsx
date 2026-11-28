@@ -1,4 +1,8 @@
 const Orderitems = ({ item }) => {
+    const subtotal = item.subtotalAmount ?? item.totalAmount
+    const total = item.subtotalAmount == null
+        ? subtotal + 40 + Math.floor(subtotal * 0.05)
+        : item.totalAmount
     return (
         <div className="bg-white rounded-3xl shadow-2xl p-4 md:p-8 border border-gray-100">
             {/* Top */}
@@ -194,7 +198,7 @@ const Orderitems = ({ item }) => {
                     </h1>
 
                     <h1 className="font-semibold">
-                        ₹{item.totalAmount}
+                        ₹{subtotal}
                     </h1>
 
                 </div>
@@ -219,7 +223,7 @@ const Orderitems = ({ item }) => {
 
                     <h1 className="font-semibold">
 
-                        ₹{Math.floor(item.totalAmount * 0.05)}
+                        ₹{Math.floor(subtotal * 0.05)}
 
                     </h1>
 
@@ -233,11 +237,7 @@ const Orderitems = ({ item }) => {
 
                     <h1 className="text-3xl md:text-4xl font-bold text-green-700">
 
-                        ₹{
-                            item.totalAmount +
-                            40 +
-                            Math.floor(item.totalAmount * 0.05)
-                        }
+                        ₹{total}
 
                     </h1>
 

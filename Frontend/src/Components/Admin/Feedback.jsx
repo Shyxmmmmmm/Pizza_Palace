@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import axios from 'axios'
 import API_URL from "../../config"
 const Feedback = () => {
@@ -6,26 +6,12 @@ const Feedback = () => {
     const [data, setData] = useState([])
 
     useEffect(() => {
-
-        fetchData()
-
+        let active = true
+        axios.get(`${API_URL}/GetFeedback`).then((res) => {
+            if (active) setData(res.data)
+        }).catch((error) => console.error("Unable to load feedback:", error))
+        return () => { active = false }
     }, [])
-
-    const fetchData = async () => {
-
-        try {
-
-            const res = await axios.get(`${API_URL}/GetFeedback`)
-
-            setData(res.data)
-
-        }
-
-        catch (err) {
-            console.log(err)
-        }
-
-    }
 
     return (
 

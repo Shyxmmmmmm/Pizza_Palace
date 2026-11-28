@@ -9,33 +9,26 @@ const Login = () => {
     const [role, setRole] = useState("user")
     const [disable, setdisable] = useState(false)
 
-    const redirect = () => {
-        if (role === "user") {
-            return true
-        }
-        else {
-            return false
-        }
-    }
-
     const func = async () => {
         try {
             setdisable(true)
             const res = await axios.post(`${API_URL}/Login`, { username: ip1, password: ip2, role: role })
 
-            if (res.data === true && role === 'user') {
+            if (res.data?.token && res.data.role === 'user') {
                 localStorage.setItem("login", "true")
-                localStorage.setItem("role", role)
-                localStorage.setItem("username", ip1)
+                localStorage.setItem("token", res.data.token)
+                localStorage.setItem("role", res.data.role)
+                localStorage.setItem("username", res.data.username)
                 setTimeout(() => {
                     navigate("/")
                 }, 2000);
 
             }
-            else if (res.data === true && role === 'admin') {
+            else if (res.data?.token && res.data.role === 'admin') {
                 localStorage.setItem("login", "true")
-                localStorage.setItem("role", role)
-                localStorage.setItem("username", ip1)
+                localStorage.setItem("token", res.data.token)
+                localStorage.setItem("role", res.data.role)
+                localStorage.setItem("username", res.data.username)
                 setTimeout(() => {
                     navigate("/admin")
                 }, 2000);
@@ -47,7 +40,7 @@ const Login = () => {
                 }, 2000);
             }
         }
-        catch (err) {
+        catch {
             setTimeout(() => {
                 alert("Server Error or Netwrok Issue")
                 setdisable(false)
@@ -104,7 +97,7 @@ const Login = () => {
                 >
                     {role === "user"
                         ? "New User? Register Here"
-                        : "Username: admin | Password: 123"}
+                        : "Use the admin credentials configured for this server."}
                 </p>
             </div>
         </div>

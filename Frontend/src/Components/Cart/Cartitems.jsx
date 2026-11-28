@@ -27,7 +27,6 @@ const Cartitems = ({ item, fetchData }) => {
 
     }
 
-    const username = localStorage.getItem("username")
     const OrderThis = async () => {
 
         if (!payment) {
@@ -38,40 +37,15 @@ const Cartitems = ({ item, fetchData }) => {
 
         }
 
-        const total = item.price * item.quantity
+        try {
+            if (payment === "Cash On Delivery") {
+                await axios.post(`${API_URL}/PlaceOrder`, { paymentMethod: payment, cartItemId: item._id })
+                await fetchData()
+                alert("Order Placed Successfully ✅")
+                return
+            }
 
-
-        // CASH ON DELIVERY
-
-        if (payment === "Cash On Delivery") {
-
-            await axios.post(`${API_URL}/PlaceOrder`, {
-
-                customerName: username,
-
-                items: [item],
-
-                totalAmount: total,
-
-                paymentMethod: payment
-
-            })
-
-            await axios.delete(`${API_URL}/DeleteCart/${item._id}`)
-
-            alert("Order Placed Successfully ✅")
-
-            return
-        }
-
-
-        // UPI PAYMENT
-
-        const res = await axios.post(`${API_URL}/CreateOrder`, {
-
-            amount: total
-
-        })
+            const res = await axios.post(`${API_URL}/CreateOrder`, { cartItemId: item._id })
 
 
         const options = {
@@ -91,30 +65,29 @@ const Cartitems = ({ item, fetchData }) => {
 
             handler: async function (response) {
 
-                await axios.post(`${API_URL}/PlaceOrder`, {
-
-                    customerName: username,
-
-                    items: [item],
-
-                    totalAmount: total,
-
-                    paymentMethod: payment
-
-                })
-
-                await axios.delete(`${API_URL}/DeleteCart/${item._id}`)
-
-                alert("Payment Successful ✅")
+                try {
+                    await axios.post(`${API_URL}/PlaceOrder`, {
+                        paymentMethod: "UPI",
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_signature: response.razorpay_signature
+                    })
+                    await fetchData()
+                    alert("Payment Successful ✅")
+                } catch (error) {
+                    alert(error.response?.data?.message || "Payment verification failed. Contact support before retrying.")
+                }
 
             }
 
         }
 
 
-        const razorpay = new window.Razorpay(options)
-
-        razorpay.open()
+            if (!window.Razorpay) throw new Error("Payment service is unavailable")
+            new window.Razorpay(options).open()
+        } catch (error) {
+            alert(error.response?.data?.message || error.message || "Unable to start checkout")
+        }
 
     }
 

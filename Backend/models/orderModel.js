@@ -10,10 +10,18 @@ const orderSchema = new mongoose.Schema({
 
     totalAmount: Number,
 
+    subtotalAmount: Number,
+
     paymentMethod: String,
 
-    status: String
+    status: String,
 
-})
+    razorpayOrderId: String,
+
+    razorpayPaymentId: String,
+
+    cartItemIds: [String]
+
+}, { timestamps: true })
 
 module.exports = mongoose.model("Order", orderSchema)

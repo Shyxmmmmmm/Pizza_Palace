@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import axios from 'axios'
 import API_URL from '../../config'
 
@@ -6,18 +6,12 @@ const Orders = () => {
 
     const [orders, setOrders] = useState([])
 
-    const fetchOrders = async () => {
-
-        const res = await axios.get(`${API_URL}/AdminOrders`)
-
-        setOrders(res.data)
-
-    }
-
     useEffect(() => {
-
-        fetchOrders()
-
+        let active = true
+        axios.get(`${API_URL}/AdminOrders`).then((res) => {
+            if (active) setOrders(res.data)
+        }).catch((error) => console.error("Unable to load orders:", error))
+        return () => { active = false }
     }, [])
 
     return (
