@@ -1,7 +1,5 @@
-import { useState } from "react"
-
 const Services = () => {
-    const [ip, setIp] = useState([
+    const ip = [
         {
             img: <i className="fa-solid fa-truck-fast" style={{ color: "rgb(209, 18, 12)" }}></i>,
             ip1: "Fast Delivery",
@@ -22,7 +20,7 @@ const Services = () => {
             ip1: "Easy Return",
             ip2: "Hassle Free",
         },
-    ])
+    ]
     return (
         <div className="grid lg:grid-cols-4 md:grid-cols-2 grid-cols-1 gap-5" >
             {

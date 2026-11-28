@@ -4,8 +4,14 @@ const mongoose = require("mongoose")
 const app = express()
 const dns = require("dns")
 app.use(cors())
-app.use(express.json())
+app.use(express.json({ limit: "20kb" }))
 require("dotenv").config()
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  throw new Error("Set JWT_SECRET to a random value with at least 32 characters")
+}
+if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
+  console.warn("Admin login is disabled until ADMIN_USERNAME and ADMIN_PASSWORD are configured")
+}
 dns.setServers(["8.8.8.8", "1.1.1.1"])
 const insertData = require("./insertData")
 
@@ -14,14 +20,12 @@ const feedbackRouter = require("./router/feedbackRouter")
 const cartRouter = require("./router/cartRouter")
 const pizzaRouter = require("./router/addPizza")
 const orderRouter = require("./router/orderRouter")
-const clearcartControllers = require("./controllers/clearcartControllers")
 
 app.use(feedbackRouter)
 app.use(authRoutes)
 app.use(cartRouter)
 app.use(pizzaRouter)
 app.use(orderRouter)
-app.delete("/ClearCart", clearcartControllers)
 
 mongoose.connect(process.env.MONGO_URL)
   .then(async () => {

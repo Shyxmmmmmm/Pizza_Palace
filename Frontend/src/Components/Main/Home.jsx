@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Hero from "./Hero";
 import Services from "./Services";
@@ -6,12 +6,8 @@ import PopularPizzas from "./Popularpizzas";
 import { useNavigate } from "react-router-dom";
 const Home = () => {
     const [open, setOpen] = useState(false);
-    const [state, setState] = useState(localStorage.getItem("login"))
+    const [state, setState] = useState(() => localStorage.getItem("login"))
     const navigate = useNavigate()
-
-    const func = () => {
-        navigate("/Login")
-    }
 
     const func1 = () => {
         if (state) {
@@ -30,10 +26,6 @@ const Home = () => {
             alert("You need to Login First")
         }
     }
-
-    useEffect(() => {
-        setState(localStorage.getItem("login"))
-    }, [])
 
     return (
         <div className="min-h-screen bg-gradient-to-r pb-10  from-[#3e5151] via-[#decba4] to-[#3e5151] pt-10">
@@ -98,6 +90,10 @@ const Home = () => {
                             <button
                                 onClick={() => {
                                     localStorage.removeItem("login")
+                                    localStorage.removeItem("token")
+                                    localStorage.removeItem("role")
+                                    localStorage.removeItem("username")
+                                    localStorage.removeItem("email")
                                     setState(null)
                                 }}
                                 className="p-1 text-white cursor-pointer w-20 bg-red-600 rounded hover:bg-red-800"
@@ -116,6 +112,10 @@ const Home = () => {
                             onClick={() => {
                                 if (state) {
                                     localStorage.removeItem("login")
+                                    localStorage.removeItem("token")
+                                    localStorage.removeItem("role")
+                                    localStorage.removeItem("username")
+                                    localStorage.removeItem("email")
                                     setState(null)
                                 } else {
                                     navigate("/Login")

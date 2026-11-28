@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import axios from 'axios'
 import {useNavigate} from 'react-router-dom'
 import API_URL from "../../config"
@@ -28,7 +28,7 @@ const AddPizza = () => {
 
         }
 
-        catch (err) {
+        catch {
             setTimeout(() => {
                 alert("Error")
                 setstatus(false)
