@@ -2,7 +2,7 @@ const pizza = require("./models/pizzamodels")
 
 const insertData = async () => {
 
-    await pizza.insertMany([
+    const pizzas = [
 
         {
             id:"P101",
@@ -156,9 +156,17 @@ const insertData = async () => {
             image: "/assets/p23.png"
         }
 
-    ])
+    ]
 
-    console.log("Data Inserted Successfully")
+    await pizza.bulkWrite(pizzas.map((item) => ({
+        updateOne: {
+            filter: { name: item.name },
+            update: { $setOnInsert: item },
+            upsert: true
+        }
+    })))
+
+    console.log("Data Seeded Successfully")
 
 }
 
