@@ -96,7 +96,7 @@ const GetOrders = async (req, res) => {
 
         const data = await Order.find({
             customerName: username
-        })
+        }).sort({ _id: -1 })
 
         res.send(data)
 
