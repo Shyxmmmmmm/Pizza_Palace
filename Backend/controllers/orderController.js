@@ -1,6 +1,8 @@
 const Order = require("../models/orderModel")
 const Razorpay = require("razorpay")
 
+
+
 const razorpay = new Razorpay({
 
     key_id: process.env.RAZORPAY_KEY_ID,
@@ -96,7 +98,7 @@ const GetOrders = async (req, res) => {
 
         const data = await Order.find({
             customerName: username
-        })
+        }).sort({ _id: -1 })
 
         res.send(data)
 

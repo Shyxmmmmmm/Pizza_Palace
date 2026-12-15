@@ -3,7 +3,7 @@ const mongoose=require("mongoose")
 const cart=mongoose.model("cart",{
     id:String,
     name: String,
-    price: String,
+    price: Number,
     img: String,
     quantity: Number
 })

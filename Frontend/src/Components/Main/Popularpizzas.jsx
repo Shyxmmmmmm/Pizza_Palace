@@ -12,28 +12,28 @@ const Popularpizzas = () => {
         {
             image: "/assets/p4.webp",
             name: "Margherita",
-            price: "₹299",
+            price: 299,
             star: "4.6",
         },
 
         {
             image: "/assets/p9.png",
             name: "Farmhouse",
-            price: "₹349",
+            price: 349,
             star: "4.7",
         },
 
         {
             image: "/assets/p5.png",
             name: "Peppy Paneer",
-            price: "₹379",
+            price: 379,
             star: "4.8",
         },
 
         {
             image: "/assets/p7.png",
             name: "Chicken Feast",
-            price: "₹399",
+            price: 399,
             star: "4.8",
         },
 
@@ -108,7 +108,7 @@ const Popularpizzas = () => {
                                     </h2>
 
                                     <p className="font-semibold">
-                                        Rs. : {item.price}
+                                        ₹{item.price}
                                     </p>
 
                                     <div className="flex items-center gap-1">
